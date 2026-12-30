@@ -39,6 +39,14 @@ st.markdown(
         border: 1px solid #d1d5db; border-radius: 8px; padding: 0.55rem 0.9rem; text-align: center;
     }
     .details { color: #4b5563; font-size: 0.9rem; margin-top: 0.6rem; line-height: 1.6; }
+    
+        [data-testid="stMetric"], [data-testid="stForm"], [data-testid="stVerticalBlockBorderWrapper"] {
+            border-radius:16px;box-shadow:0 3px 12px #14254408;
+        }
+        .stButton button, .stDownloadButton button {border-radius:10px;font-weight:600}
+        [data-testid="stMainBlockContainer"] {max-width:1200px}
+        h1,h2,h3 {letter-spacing:-.025em}
+        :is(button,a):focus-visible {outline:3px solid #345BEB;outline-offset:3px}
     </style>
     """,
     unsafe_allow_html=True,
@@ -84,8 +92,12 @@ def label(text: str) -> None:
 def select_image() -> tuple[bytes | None, str]:
     """Section 1: upload an image or choose a sample. Returns (image bytes, name)."""
     st.subheader("1. Select an image")
-    source = st.radio("Image source", ["Upload an image", "Use a sample image"],
+    source = st.radio("Image source", ["Upload an image", "Use a sample image", "Camera"],
                       horizontal=True, label_visibility="collapsed")
+
+    if source == "Camera":
+        shot = st.camera_input("Take a clear plate photograph")
+        return (shot.getvalue(), "capture.jpg") if shot else (None, "")
 
     if source == "Upload an image":
         uploaded = st.file_uploader("Upload a vehicle image", type=IMAGE_TYPES)
@@ -208,10 +220,12 @@ def main() -> None:
 
     name = re.sub(r"[^\w-]", "_", Path(filename).stem)
     st.divider()
+    st.caption("Check each reading against the crop. Confidence scores do not establish accuracy.")
     show_detection(result, name)
 
     if not result["plates"]:
         st.warning("No number plate was found. Try a clearer image or lower the detection confidence.")
+        show_footer()
         return
 
     st.divider()
@@ -225,7 +239,7 @@ def show_footer() -> None:
     st.caption(
         "Developed by **Tuhid Khan**  |  "
         "[LinkedIn](https://www.linkedin.com/in/tuhid-khan/)  |  "
-        "[GitHub](https://github.com/TuhidKhan)"
+        "[GitHub repository](https://github.com/TuhidKhan/vehicle-number-plate-recognition)  |  [Back to portfolio](https://tuhidkhan.github.io/portfolio/)"
     )
 
 if __name__ == "__main__":
